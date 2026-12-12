@@ -1,0 +1,36 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main  # Trigger the action on a push to the 'master' branch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: SSH into server and deploy application
+      env:
+        SERVER_KEY: ${{ secrets.SERVER_KEY }}
+        SERVER_USER: ${{ secrets.SERVER_USER }}
+        SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        printf '%s\n' "$SERVER_KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+        trap 'rm -f ~/.ssh/deploy_key' EXIT
+
+        ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SERVER_USER@$SERVER_HOST" << EOF
+          cd /var/www/note-trainer
+
+          # Pull the latest code from the repository
+          git pull origin main
+
+          # Restart the service
+          # sudo systemctl stop your-app
+          # sudo systemctl start your-app
+        EOF
