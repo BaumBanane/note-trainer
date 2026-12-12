@@ -436,7 +436,23 @@
       return;
     }
 
-    // Read mode: key name (a-g) then n / b / #
+    // Read mode
+    const submitReadKey = (letter, acc) => {
+      const pc = noteToPitchClass(letter, acc);
+      pendingLetter = null;
+      promptSubtitle.textContent = 'Identify this note';
+      const btn = noteButtons.find((b) => Number(b.dataset.pc) === pc);
+      if (btn) handleReadAnswer(pc, btn);
+    };
+
+    if (state.settings.accidentals === 'off') {
+      if (/^[a-g]$/.test(lower)) {
+        submitReadKey(lower.toUpperCase(), 'none');
+      }
+      return;
+    }
+
+    // With accidentals: key name (a-g) then n / b / #
     if (pendingLetter === null) {
       if (/^[a-g]$/.test(lower)) {
         pendingLetter = lower.toUpperCase();
@@ -451,11 +467,7 @@
     else if (key === '#') acc = 'sharp';
 
     if (acc !== null) {
-      const pc = noteToPitchClass(pendingLetter, acc);
-      pendingLetter = null;
-      promptSubtitle.textContent = 'Identify this note';
-      const btn = noteButtons.find((b) => Number(b.dataset.pc) === pc);
-      if (btn) handleReadAnswer(pc, btn);
+      submitReadKey(pendingLetter, acc);
     } else if (key === 'Escape' || key === 'Backspace') {
       pendingLetter = null;
       promptSubtitle.textContent = 'Identify this note';
