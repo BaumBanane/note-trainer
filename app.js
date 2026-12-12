@@ -16,9 +16,9 @@
     settings: {
       clef: 'treble',       // 'treble' | 'bass' | 'both'
       mode: 'mixed',        // 'mixed' | 'read' | 'place'
-      accidentals: 'on',    // 'on' | 'off'
-      range: 'staff',       // 'staff' | 'ledger'
-      inputStyle: 'buttons', // 'buttons' | 'piano'
+      accidentals: 'off',   // 'on' | 'off'
+      range: 'ledger',      // 'staff' | 'ledger'
+      inputStyle: 'piano',  // 'buttons' | 'piano'
       sound: true,
     },
     stats: {
@@ -123,13 +123,12 @@
     const keyBtn = document.createElement('button');
     keyBtn.type = 'button';
     keyBtn.dataset.pc = String(item.pc);
+    keyBtn.setAttribute('aria-label', item.secondary ? `${item.primary} / ${item.secondary}` : item.primary);
     if (item.isAccidental) {
       keyBtn.className = 'piano-key black';
       keyBtn.style.left = `calc(${BLACK_KEY_LEFT_INDEX[item.pc]} * 100% / 7)`;
-      keyBtn.textContent = item.primary;
     } else {
       keyBtn.className = 'piano-key white';
-      keyBtn.textContent = item.primary;
     }
     keyBtn.addEventListener('click', () => handleReadAnswer(item.pc, keyBtn));
     controlsPiano.appendChild(keyBtn);
