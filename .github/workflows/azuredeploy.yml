@@ -30,7 +30,7 @@ jobs:
           cd /var/www/note-trainer
 
           # Pull the latest code from the repository
-          git pull origin main
+          sudo -u www-data git pull origin main
 
           # Restart the service
           # sudo systemctl stop your-app
